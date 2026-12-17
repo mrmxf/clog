@@ -72,8 +72,10 @@ detaches it there first, after the same confirmation.
 - New functions: `PagesSubdomain`, `ZoneID`, `DNSState`, `AttachDomain`,
   `DetachDomain`, `EnsureWorker`, `Cutover`.
 - One function per act, shared by the command **and** the deployers. The
-  cloudflare-pages deployer already calls `EnsurePagesProject`. A future
-  cloudflare-worker deployer calls `EnsureWorker`.
+  cloudflare-pages deployer already calls `EnsurePagesProject`. The
+  `cloudflare-workers` deployer (util/ci `deploy-cloudflare-workers.go`, added
+  2026-12-17 for www-brucedevlin) has its own route/zone/DNS preflight; fold
+  those into these helpers when they land.
 - `util/ci/cf-command.go` holds the cobra `CF` namespace, mounted in clog's
   `main.go` beside `CI` and `BC`. The strict unknown-word rule from v1.0.3
   applies to it.
@@ -91,9 +93,10 @@ detaches it there first, after the same confirmation.
    Cloudflare shell at all.
 4. **bonfire** — drop its own `build`/`deploy` for the shipped verbs plus a
    `pages` target. That is the same move www-mrmxf-com made in v1.1.
-5. **cf_tools Workers** (both sites) — once `CF worker ensure` and a
-   `cloudflare-worker` target kind exist, `cf_tools/deploy.sh` becomes a target
-   block. That is a later plan; this one only makes the helper exist.
+5. **cf_tools Workers** (both sites) — the `cloudflare-workers` target kind
+   exists (ordered Workers per mode: web + dependent Workers, secrets, D1
+   migrations, two-way bindings, live checks; www-brucedevlin uses it), so
+   `cf_tools/deploy.sh` can become a `workers:` list in a target block.
 
 ## Part 2 — `clog Install clog [vX.Y.Z|latest|pinned]`
 
